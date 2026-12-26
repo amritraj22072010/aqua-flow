@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AquaFlow — 20L Water Jar Delivery</title>
+<meta name="claude:search" content="A water jar delivery app with a customer order form, a credit ledger, an empty jar tracker and follow-up reminders. Works in English, Hindi and Hinglish, in a clean white and slate-blue style.">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:#f4f7fb}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;box-shadow:0 2px 8px #33415512}
+.btn{border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px;border:1px solid #cbd5e1;background:#fff;min-height:42px}
+.on{background:#3b5b92!important;border-color:#3b5b92!important;color:#fff}
+.inp{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#fff;font-size:16px}
+</style>
+</head>
+<body class="text-slate-800 font-sans">
+<div id="app"></div>
+<script>
+const L=['en','hi','hg'],KEY='aquaflow';
+const T={
+sub:['20L water jar delivery','20 लीटर पानी के जार की डिलीवरी','20 litre paani jar delivery'],
+cust:['Customer Portal','ग्राहक पोर्टल','Customer Portal'],
+ops:['Operations Dashboard','संचालन डैशबोर्ड','Vendor Dashboard'],
+name:['Name / unit number','नाम / फ़्लैट नंबर','Naam / flat number'],
+ph:['e.g. Sharma, A-101','जैसे शर्मा, A-101','jaise Sharma, A-101'],
+sum:['Your Account Summary','आपके खाते का सार','Aapke khaate ka hisaab'],
+due:['Outstanding Credit Due','बकाया उधार राशि','Baaki udhaar'],
+held:['Unreturned Empty Jars Held','आपके पास खाली जार','Aapke paas khaali jar'],
+none:['Enter your name or unit to see your account','खाता देखने के लिए नाम या फ़्लैट नंबर लिखें','Khaata dekhne ke liye naam ya flat likhein'],
+qty:['Filled 20L jars (₹20 each)','भरे हुए 20L जार (₹20 प्रति जार)','Bhare 20L jar (₹20 ek)'],
+total:['Total','कुल राशि','Kul paisa'],
+ret:['Empty jars returning today','आज लौटाए जाने वाले खाली जार','Aaj wapas karne wale khaali jar'],
+when:['Delivery time','डिलीवरी का समय','Delivery kab chahiye'],
+today:['Same-Day Delivery','आज ही डिलीवरी','Aaj hi delivery'],
+tom:['Schedule for Tomorrow','कल के लिए तय करें','Kal ke liye'],
+pay:['Payment method','भुगतान का तरीका','Payment kaise karenge'],
+cod:['Pay on Delivery (Cash/UPI)','डिलीवरी पर भुगतान (नकद/UPI)','Delivery par paise (Cash/UPI)'],
+credit:['Monthly Credit Account (Postpaid)','मासिक उधार खाता (बाद में भुगतान)','Mahine ka khaata (baad mein)'],
+req:['Request Refill','रीफ़िल मंगाएँ','Refill mangwayein'],
+sent:['Refill requested','रीफ़िल का अनुरोध भेज दिया गया','Refill order ho gaya'],
+need:['Enter your name or unit number first','पहले नाम या फ़्लैट नंबर लिखें','Pehle naam ya flat number likhein'],
+k1:['Pending Deliveries (Jars)','बाकी डिलीवरी (जार)','Baaki delivery (jar)'],
+k2:['Payments Collected Today','आज मिला भुगतान','Aaj ki vasooli'],
+k3:['Total Credit Due','कुल बकाया उधार','Kul udhaar baaki'],
+k4:['Unreturned Empty Jars','वापस न आए खाली जार','Wapas na aaye jar'],
+queue:['Active Delivery Queue','सक्रिय डिलीवरी सूची','Aaj ki delivery list'],
+empty:['No pending orders. New refill requests appear here.','कोई ऑर्डर बाकी नहीं। नए अनुरोध यहाँ दिखेंगे।','Koi order baaki nahi. Naye order yahan dikhenge.'],
+fill:['Filled','भरे','Bhare'],back:['Returning','वापसी','Wapsi'],
+done:['Mark Delivered','डिलीवर हुआ','Delivery ho gayi'],
+ledger:['Customer Credit Ledger & Returnable Jar Tracker','ग्राहक उधार खाता और जार ट्रैकर','Udhaar khaata aur jar tracker'],
+house:['Household','घर','Ghar'],bal:['Credit due','बकाया','Baaki'],jars:['Empty jars','खाली जार','Khaali jar'],act:['Actions','कार्रवाई','Action'],
+rp:['Record Payment','भुगतान दर्ज करें','Payment likhein'],
+rj:['Log Jar Return (+1)','जार वापसी (+1)','Jar wapas aaya (+1)'],
+ai:['AI Smart Follow-Up Assistant','AI स्मार्ट फ़ॉलो-अप सहायक','AI Follow-Up Sahayak'],
+refill:['Ordered 2 days ago, likely due for a refill','2 दिन पहले ऑर्डर किया था, रीफ़िल की ज़रूरत हो सकती है','2 din pehle order tha, refill chahiye hoga'],
+extra:['Holding extra empty jars','अतिरिक्त खाली जार रखे हैं','Extra khaali jar rakhe hain'],
+copy:['Copy WhatsApp reminder','WhatsApp संदेश कॉपी करें','WhatsApp message copy karein'],
+copied:['Copied','कॉपी हो गया','Copy ho gaya'],
+manual:['Select the message above and copy it','ऊपर का संदेश चुनकर कॉपी करें','Upar ka message select karke copy karein'],
+clear:['No follow-ups needed right now','अभी किसी फ़ॉलो-अप की ज़रूरत नहीं','Abhi koi follow-up nahi'],
+reset:['Reset Demo Data','डेमो डेटा रीसेट करें','Demo data reset karein']};
+const MSG=[
+(n,d,j)=>`Hello ${n}, this is AquaFlow. Would you like a 20L water jar refill? Pending balance: ₹${d}. Empty jars with you: ${j}. Please keep them ready for return. Thank you!`,
+(n,d,j)=>`नमस्ते ${n} जी, AquaFlow की ओर से। क्या आपको 20 लीटर पानी का जार चाहिए? बकाया राशि: ₹${d}। आपके पास खाली जार: ${j}। कृपया उन्हें लौटाने के लिए तैयार रखें। धन्यवाद!`,
+(n,d,j)=>`Namaste ${n} ji, AquaFlow se. Kya aapko 20L paani ka jar chahiye? Baaki paisa: ₹${d}. Aapke paas khaali jar: ${j}. Please wapas dene ke liye ready rakhein. Dhanyavaad!`];
+
+const day=()=>new Date().toDateString();
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getTime()};
+const demo=lang=>({lang,tab:'cust',paid:0,date:day(),
+acc:[{n:'Sharma, A-101',due:120,jars:1,last:ago(2)},{n:'Verma, B-204',due:260,jars:4,last:ago(1)},{n:'Khan, C-302',due:0,jars:1,last:ago(5)}],
+orders:[{id:1,n:'Verma, B-204',q:2,r:1,w:'today',p:'cod'},{id:2,n:'Khan, C-302',q:1,r:1,w:'tom',p:'cod'}]});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.acc)S=demo(null);
+let f={n:'',q:1,r:0,w:'today',p:'cod'},pick=S.lang||'en',note='';
+const $=id=>document.getElementById(id);
+const t=k=>T[k][L.indexOf(S.lang||pick)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const find=n=>S.acc.find(a=>a.n.toLowerCase()===n.trim().toLowerCase());
+const btn=(label,act,on,cls='')=>`<button class="btn ${on?'on':''} ${cls}" data-a="${act}" aria-pressed="${!!on}">${label}</button>`;
+const stat=(k,v)=>`<div class="card"><div class="text-xs text-slate-500">${t(k)}</div><div class="text-2xl font-bold text-[#2c4470] mt-1">${v}</div></div>`;
+
+function summary(){const n=f.n.trim(),a=find(n);
+return `<h2 class="font-bold">${t('sum')}</h2>`+(n?`<p class="text-sm opacity-80">${esc(a?a.n:n)}</p><div class="grid grid-cols-2 gap-3 mt-3"><div><div class="text-3xl font-bold">₹${a?a.due:0}</div><div class="text-xs">${t('due')}</div></div><div><div class="text-3xl font-bold">${a?a.jars:0}</div><div class="text-xs">${t('held')}</div></div></div>`:`<p class="text-sm mt-2">${t('none')}</p>`)}
+
+function group(title,key,opts){return `<div><div class="text-sm font-semibold mb-2">${title}</div><div class="flex flex-wrap gap-2">${opts.map(([v,l])=>btn(l,`set:${key}:${v}`,f[key]==v,'flex-1')).join('')}</div></div>`}
+
+function customer(){return `<div class="grid md:grid-cols-2 gap-4 items-start">
+<div class="card space-y-4">
+<label class="block text-sm font-semibold">${t('name')}<input id="n" class="inp mt-1 font-normal" value="${esc(f.n)}" placeholder="${t('ph')}"></label>
+<div class="flex flex-wrap gap-2">${S.acc.slice(0,3).map((a,i)=>btn(esc(a.n),'acc:'+i)).join('')}</div>
+<div><div class="text-sm font-semibold mb-2">${t('qty')}</div><div class="flex items-center gap-3">${btn('−','qty:-1')}<b class="text-2xl w-8 text-center">${f.q}</b>${btn('+','qty:1')}<span class="ml-auto">${t('total')}: <b>₹${f.q*20}</b></span></div></div>
+${group(t('ret'),'r',[0,1,2,3].map(x=>[x,x]))}
+${group(t('when'),'w',[['today',t('today')],['tom',t('tom')]])}
+${group(t('pay'),'p',[['cod',t('cod')],['credit',t('credit')]])}
+${btn(t('req'),'order',true,'w-full')}
+<p class="text-sm text-center" role="status">${note?t(note):''}</p></div>
+<div id="sum" class="rounded-2xl p-5 text-white bg-[#3b5b92] md:sticky md:top-4">${summary()}</div></div>`}
+
+function followups(){const i0=L.indexOf(S.lang);
+const list=S.acc.map((a,i)=>{const d=Math.round((new Date(day())-new Date(new Date(a.last).toDateString()))/864e5);
+const why=[];if(a.last&&d===2&&!S.orders.some(o=>o.n===a.n))why.push(t('refill'));if(a.jars>=2)why.push(t('extra')+' ('+a.jars+')');
+return why.length?`<div class="border border-slate-200 rounded-xl p-3"><b>${esc(a.n)}</b><div class="text-sm text-amber-700">${why.join('<br>')}</div><p class="text-sm bg-slate-50 rounded-lg p-2 my-2 select-all">${esc(MSG[i0](a.n,a.due,a.jars))}</p>${btn(t('copy'),'copy:'+i)}</div>`:''}).join('');
+return list||`<p class="text-sm text-slate-500">${t('clear')}</p>`}
+
+function ops(){const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${stat('k1',sum(S.orders,'q'))}${stat('k2','₹'+S.paid)}${stat('k3','₹'+sum(S.acc,'due'))}${stat('k4',sum(S.acc,'jars'))}</div>
+<section class="card"><h2 class="font-bold mb-3">${t('queue')}</h2>${S.orders.map(o=>`<div class="flex flex-wrap items-center justify-between gap-2 border-t py-3"><div><b>${esc(o.n)}</b><div class="text-sm text-slate-600">${t('fill')}: ${o.q}, ${t('back')}: ${o.r}</div><div class="text-sm text-slate-500">${t(o.p)}, ${t(o.w)}</div></div>${btn(t('done'),'done:'+o.id,true)}</div>`).join('')||`<p class="text-sm text-slate-500">${t('empty')}</p>`}</section>
+<section class="card"><h2 class="font-bold mb-3">${t('ledger')}</h2><div class="overflow-x-auto"><table class="w-full text-sm text-left whitespace-nowrap"><tr class="text-slate-500">${['house','bal','jars','act'].map(k=>`<th class="p-2">${t(k)}</th>`).join('')}</tr>${S.acc.map((a,i)=>`<tr class="border-t"><td class="p-2 font-semibold">${esc(a.n)}</td><td class="p-2">₹${a.due}</td><td class="p-2">${a.jars}</td><td class="p-2 space-x-2">${btn(t('rp'),'paid:'+i,false,a.due?'':'opacity-40')}${btn(t('rj'),'jar:'+i,false,a.jars?'':'opacity-40')}</td></tr>`).join('')}</table></div></section>
+<section class="card"><h2 class="font-bold mb-3">${t('ai')}</h2><div class="grid md:grid-cols-2 gap-3">${followups()}</div></section>`}
+
+function render(){
+if(S.date!==day()){S.date=day();S.paid=0}
+document.documentElement.lang=S.lang==='hi'?'hi':'en';
+if(!S.lang){$('app').innerHTML=`<main class="max-w-2xl mx-auto p-5 pt-16 text-center"><div class="card !p-6"><h1 class="text-2xl font-bold">Welcome to AquaFlow</h1><p class="text-xl mt-1">अपनी भाषा चुनें</p><p class="text-slate-500 my-4">Choose your preferred language to continue</p><div class="grid sm:grid-cols-3 gap-3">${[['en','English','Credit Ledger, Jar Tracker'],['hi','हिन्दी','उधार खाता, जार ट्रैकर'],['hg','Hinglish','Udhaar khaata, jar ka hisaab']].map(([c,a,b])=>btn(`<span class="block text-xl">${a}</span><span class="block text-xs font-normal mt-1">${b}</span>`,'pick:'+c,pick===c,'py-6')).join('')}</div>${btn('Continue →','go',true,'w-full mt-4')}</div></main>`;return}
+$('app').innerHTML=`<div class="max-w-5xl mx-auto p-3 sm:p-5 space-y-4">
+<header class="flex justify-between items-center gap-2"><div><h1 class="text-2xl font-extrabold text-[#2c4470]">AquaFlow</h1><p class="text-xs text-slate-500">${t('sub')}</p></div><select id="lang" aria-label="Language" class="inp !w-auto">${['English','हिन्दी','Hinglish'].map((x,i)=>`<option value="${L[i]}" ${L[i]===S.lang?'selected':''}>${x}</option>`).join('')}</select></header>
+<nav class="grid grid-cols-2 gap-2">${btn(t('cust'),'tab:cust',S.tab==='cust')}${btn(t('ops'),'tab:ops',S.tab==='ops')}</nav>
+${S.tab==='cust'?customer():ops()}
+<footer class="text-center py-4"><button class="text-xs text-slate-500 underline p-2" data-a="reset">${t('reset')}</button></footer></div>`}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+const [a,x,y]=b.dataset.a.split(':');note='';
+if(a==='pick')pick=x;
+if(a==='go')S.lang=pick;
+if(a==='tab')S.tab=x;
+if(a==='acc')f.n=S.acc[x].n;
+if(a==='qty')f.q=Math.min(20,Math.max(1,f.q+ +x));
+if(a==='set')f[x]=x==='r'?+y:y;
+if(a==='order'){const n=f.n.trim();if(!n)note='need';else{let c=find(n);if(!c)S.acc.push(c={n,due:0,jars:0,last:0});
+S.orders.push({id:Date.now(),n:c.n,q:f.q,r:f.r,w:f.w,p:f.p});c.last=Date.now();if(f.p==='credit')c.due+=f.q*20;f.q=1;f.r=0;note='sent'}}
+if(a==='done'){const o=S.orders.find(o=>o.id==x);if(o){const c=find(o.n);c.jars=Math.max(0,c.jars+o.q-o.r);if(o.p==='cod')S.paid+=o.q*20;S.orders=S.orders.filter(z=>z!==o)}}
+if(a==='paid'){S.paid+=S.acc[x].due;S.acc[x].due=0}
+if(a==='jar')S.acc[x].jars=Math.max(0,S.acc[x].jars-1);
+if(a==='copy'){const c=S.acc[x],m=MSG[L.indexOf(S.lang)](c.n,c.due,c.jars);
+(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>b.textContent=t('copied'),()=>b.textContent=t('manual'));return}
+if(a==='reset'){S=demo(S.lang);f.n=''}
+save();render()});
+document.addEventListener('input',e=>{if(e.target.id==='n'){f.n=e.target.value;$('sum').innerHTML=summary()}});
+document.addEventListener('change',e=>{if(e.target.id==='lang'){S.lang=e.target.value;note='';save();render()}});
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){S=JSON.parse(e.newValue);render()}});
+render();
+</script>
+</body>
+</html>
